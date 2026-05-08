@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ISS Live Tracker</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="top-header">
+        <h1>ISS + News Intelligence Dashboard</h1>
+        <button id="themeToggleBtn" type="button">Toggle Theme</button>
+      </header>
+
+      <section class="controls">
+        <button id="manualRefreshBtn" type="button">Refresh Now</button>
+        <p id="statusText">Waiting for first update...</p>
+      </section>
+
+      <section class="stats-grid">
+        <article class="card">
+          <h2>Latitude / Longitude</h2>
+          <p id="latLngText">-</p>
+        </article>
+
+        <article class="card">
+          <h2>Speed</h2>
+          <p id="speedText">Calculating...</p>
+        </article>
+
+        <article class="card">
+          <h2>Current Location Name</h2>
+          <p id="locationNameText">Looking up nearest place...</p>
+        </article>
+
+        <article class="card">
+          <h2>Positions Tracked</h2>
+          <p id="positionsTrackedText">0</p>
+        </article>
+      </section>
+
+      <section class="card map-section">
+        <h2>ISS Trajectory (Last 15 Positions)</h2>
+        <div id="map"></div>
+      </section>
+
+      <section class="card">
+        <h2>ISS Speed Trend (Last 30 Samples)</h2>
+        <div class="chart-wrap">
+          <canvas id="issSpeedChart"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>People in Space Right Now</h2>
+        <p>
+          Total:
+          <strong id="totalPeopleText">Loading...</strong>
+        </p>
+        <ul id="astronautList"></ul>
+      </section>
+
+      <section class="card news-section">
+        <h2>News Dashboard</h2>
+        <p class="news-note">
+          Add your NewsData API key (for Vite projects use <code>VITE_NEWS_API_KEY</code> in
+          <code>.env</code>).
+        </p>
+        <div class="news-key-row">
+          <input
+            id="newsApiKeyInput"
+            type="password"
+            placeholder="Enter NewsData API key"
+            autocomplete="off"
+          />
+          <button id="saveNewsApiKeyBtn" type="button">Save Key</button>
+        </div>
+
+        <div class="news-toolbar">
+          <input id="newsSearchInput" type="search" placeholder="Search articles..." />
+          <select id="newsSortSelect">
+            <option value="date">Sort by Date (Newest)</option>
+            <option value="source">Sort by Source (A-Z)</option>
+          </select>
+        </div>
+
+        <div class="news-categories">
+          <article class="news-category card">
+            <div class="news-category-header">
+              <h3>Technology</h3>
+              <button class="refresh-news-btn" data-category="technology" type="button">
+                Refresh
+              </button>
+            </div>
+            <p class="news-loading" id="loading-technology">Loading technology news...</p>
+            <p class="news-error" id="error-technology"></p>
+            <button class="retry-news-btn" data-category="technology" type="button">Retry</button>
+            <div class="news-list" id="news-list-technology"></div>
+          </article>
+
+          <article class="news-category card">
+            <div class="news-category-header">
+              <h3>World</h3>
+              <button class="refresh-news-btn" data-category="world" type="button">Refresh</button>
+            </div>
+            <p class="news-loading" id="loading-world">Loading world news...</p>
+            <p class="news-error" id="error-world"></p>
+            <button class="retry-news-btn" data-category="world" type="button">Retry</button>
+            <div class="news-list" id="news-list-world"></div>
+          </article>
+        </div>
+
+        <h3 class="news-chart-title">News Distribution</h3>
+        <div class="chart-wrap pie-wrap">
+          <canvas id="newsDistributionChart"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <button id="chatToggleBtn" class="chat-fab" type="button">AI Chat</button>
+    <section id="chatWindow" class="chat-window hidden">
+      <header class="chat-header">
+        <h3>Dashboard AI Assistant</h3>
+        <div class="chat-actions">
+          <button id="clearChatBtn" type="button">Clear</button>
+          <button id="closeChatBtn" type="button">X</button>
+        </div>
+      </header>
+      <div class="chat-token-row">
+        <input id="hfTokenInput" type="password" placeholder="Hugging Face token (VITE_AI_TOKEN)" />
+        <button id="saveHfTokenBtn" type="button">Save</button>
+      </div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <p id="chatTyping" class="chat-typing hidden">Assistant is typing...</p>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Ask only about ISS and news..." />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
